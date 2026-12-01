@@ -113,3 +113,6 @@ for (const product of products) {
   update(false);
   fields.hidden = false;
 }
+
+document.getElementById('order-guidance').textContent =
+  'Choose a licence and quantity. Review the total, then send your order in WhatsApp.';
