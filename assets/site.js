@@ -40,7 +40,11 @@ nav.addEventListener('click', (event) => {
   else menu.focus();
 });
 header.classList.add('menu-ready');
-narrow.addEventListener('change', syncMenu);
+if (typeof narrow.addEventListener === 'function') {
+  narrow.addEventListener('change', syncMenu);
+} else {
+  narrow.addListener(syncMenu);
+}
 syncMenu();
 
 const products = [...document.querySelectorAll('.product')];

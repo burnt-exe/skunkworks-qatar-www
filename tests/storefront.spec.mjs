@@ -124,6 +124,30 @@ test('mobile menu supports keyboard, short-screen scrolling, dismissal and resiz
   await expect(nav).toBeHidden();
 });
 
+test('legacy media-query listeners keep the mobile menu and ordering available', async ({ page }) => {
+  await page.addInitScript(() => {
+    const match = window.matchMedia.bind(window);
+    window.matchMedia = (query) => {
+      const list = match(query);
+      return {
+        get matches() { return list.matches; },
+        addListener: (listener) => list.addEventListener('change', listener)
+      };
+    };
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await menu.press('Escape');
+  await page.getByRole('textbox', { name: 'Quantity for Microsoft 365 Copilot' }).fill('2');
+  await expect(page.getByRole('article', { name: 'Microsoft 365 Copilot' }).locator('output')).toHaveText('QAR 2,710');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole('navigation')).toBeVisible();
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 700 } });
   test('catalogue, navigation, product enquiries and contact links work', async ({ page, context }) => {
@@ -132,6 +156,7 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('navigation').getByRole('link', { name: 'Products' })).toBeVisible();
     await expect(page.getByRole('article')).toHaveCount(8);
     await expect(page.getByRole('textbox')).toHaveCount(0);
+    await expect(page.getByText('You can specify the quantity in your WhatsApp message.')).toBeVisible();
     const product = page.getByRole('article', { name: 'Microsoft Windows 11 Pro' });
     const draft = await reviewDraft(context, () => product.getByRole('button').click());
     expect(draft).toContain('Microsoft Windows 11 Pro');
