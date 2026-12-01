@@ -45,7 +45,7 @@ test('all eight displayed prices and WhatsApp order lines agree', async ({ page,
     await quantity.fill('3');
     await expect(product.locator('output')).toHaveText(qar(price * 3));
     const draft = await reviewDraft(context, () => quantity.press('Enter'));
-    expect(draft.split('\n')).toEqual([
+    expect(draft.split(/\r?\n/)).toEqual([
       'Hello Skunkworks Qatar, I would like to order:',
       'Product: ' + name, 'Quantity: 3', 'Unit price: ' + qar(price), 'Total: ' + qar(price * 3)
     ]);
@@ -75,6 +75,7 @@ test('invalid quantities retain the input, explain the error and block hand-off'
 
 test('filtering the catalogue preserves quantities', async ({ page }) => {
   await page.goto('/');
+  const initialCardWidth = (await page.getByRole('article').first().boundingBox()).width;
   const basic = page.getByRole('textbox', { name: 'Quantity for Microsoft 365 Business Basic' });
   await basic.fill('6');
   for (const [category, count] of [['Office', 2], ['Windows', 1], ['Microsoft 365', 5], ['All products', 8]]) {
@@ -83,6 +84,8 @@ test('filtering the catalogue preserves quantities', async ({ page }) => {
     await expect(button).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-filter][aria-pressed=true]')).toHaveCount(1);
     await expect(page.getByRole('article')).toHaveCount(count);
+    const width = (await page.getByRole('article').first().boundingBox()).width;
+    expect(Math.abs(width - initialCardWidth)).toBeLessThan(1);
     await expect(page.locator('#product-count')).toHaveText(count + (count === 1 ? ' product' : ' products'));
   }
   await expect(basic).toHaveValue('6');
