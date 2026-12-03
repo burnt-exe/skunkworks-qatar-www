@@ -12,7 +12,7 @@ export const destinations = {
 
 // Enable only after this exact host has working DNS, TLS and Qatar Shopify
 // routing. Until then, Store leads to the local section and a Doha enquiry.
-export const commerce = { ready: false };
+export const commerce = { ready: true };
 
 export const locales = {
   ar: {

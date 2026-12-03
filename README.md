@@ -14,9 +14,11 @@ Edit Qatar destinations and translations in `src/content.mjs`, and the common pa
 
 Header, drawer and footer use the same Qatar destinations: About, Solutions, Services, Contact and Qatar store; the footer also links to How we work. The native mobile drawer supports keyboard operation, Escape, explicit close and focus return. Phone numbers, email addresses and Latin names retain left-to-right direction within Arabic content. The old `#products` anchor leads to the store section for incoming links.
 
-The requested store destination is **https://store.skunkworksqatar.com/**. `commerce.ready` is intentionally **false**: on 3 December 2026, public DNS returned NXDOMAIN for that host and Shopify still reported `shop.skunkworksqatar.com` as primary. While the migration is pending, Store opens the local section, which explains the new address is being prepared and links to a Doha product enquiry. The new domain is displayed as text; no customer is sent to an unconnected host. The previous `shop` host is not linked from either generated homepage.
+The active store destination is **https://store.skunkworksqatar.com/**. `commerce.ready` is **true** following verification on 3 December 2026 at 20:32 SAST (18:32 UTC). Public DNS resolves the `store` CNAME to `shops.myshopify.com`; Shopify reports this exact host as the Qatar store's primary domain with SSL enabled. The storefront, `/collections/all` and `/policies/privacy-policy` return HTTPS 200 responses with the expected Qatar content and new-host canonical URLs. The previous `shop.skunkworksqatar.com` root and an existing product URL return HTTP 301 redirects to the corresponding paths on the new host, which return HTTPS 200.
 
-Before setting `commerce.ready` to true:
+Header, mobile menu, store call to action and footer now link directly to the active Qatar store. The footer also links to its catalogue and specifically labelled **Store privacy policy**. The previous `shop` host is not linked from either generated homepage. If domain readiness regresses, set `commerce.ready` to false and rebuild both pages: Store will open the local section with the pending message and Doha enquiry link.
+
+Before enabling or re-enabling `commerce.ready`:
 
 1. Connect the `store` subdomain to the existing Qatar Shopify account through its authorised DNS provider and Shopify Domains settings.
 2. Verify working DNS and HTTPS, the Qatar store identity, product browsing and its published privacy policy at the new host.

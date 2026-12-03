@@ -185,8 +185,7 @@ export function renderPage(copy, { storeReady = commerce.ready } = {}) {
           <div>
             <p class="eyebrow">${prose(copy.storeEyebrow, copy)}</p>
             <h2 id="store-title">${escape(copy.storeTitle)}</h2>
-            <p>${escape(storeReady ? copy.storeSummary : copy.storePending)}</p>
-            ${!storeReady ? `<p class="store-status"><span class="store-domain" dir="ltr">store.skunkworksqatar.com</span></p>` : ''}
+            <p>${escape(storeReady ? copy.storeSummary : copy.storePending)}</p>${!storeReady ? `\n            <p class="store-status"><span class="store-domain" dir="ltr">store.skunkworksqatar.com</span></p>` : ''}
           </div>
           <a class="sk-button primary store-action" href="${storeReady ? destinations.store : enquiry(copy.storeDraft)}" ${external}>${escape(storeReady ? copy.storeVisit : copy.storeEnquiry)} ${arrow}</a>
         </div>
