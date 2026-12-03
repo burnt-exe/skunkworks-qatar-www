@@ -102,6 +102,7 @@ img { display: block; }
 .menu-icon::after { content: ""; position: absolute; inset-block-start: 50%; inset-inline: 0; border-block-start: 2px solid currentColor; transform: translateY(-1px); }
 .theme-icon { display: inline-flex; align-items: center; justify-content: center; inline-size: 1.25rem; block-size: 1.25rem; font-size: 1.25rem; line-height: 1; }
 .theme-icon svg { inline-size: 100%; block-size: 100%; }
+.out-arrow { inline-size: 1em; block-size: 1em; flex: none; vertical-align: -.125em; }
 
 /* The native modal owns focus trapping and the top layer. Logical insets put
    the drawer at the reading-direction end in both Arabic and English. */
