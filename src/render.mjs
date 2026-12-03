@@ -1,25 +1,24 @@
-import { destinations, products } from './content.mjs';
+import { destinations, commerce } from './content.mjs';
 
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[character]);
-
 const external = 'target="_blank" rel="noopener noreferrer"';
-const arrow = '<svg class="out-arrow" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>';
+const svg = (paths, className = '', size = 24) => `<svg class="${className}" aria-hidden="true" focusable="false" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+const arrow = svg('<path d="M7 17 17 7M7 7h10v10"/>', 'out-arrow', 16);
+const down = svg('<path d="M12 5v14m-6-6 6 6 6-6"/>', 'out-arrow', 16);
+const up = svg('<path d="M12 19V5m-6 6 6-6 6 6"/>', 'out-arrow', 16);
+const themeIcon = svg('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/>');
+const icons = {
+  workplace: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8m-4-4v4M7 8h3m4 0h3M7 12h10"/>',
+  cloud: '<path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9H7Z"/><path d="m9 13 3-3 3 3m-3-3v7"/>',
+  ai: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/><path d="m12 9 1 2 2 1-2 1-1 2-1-2-2-1 2-1Z"/>'
+};
 const latin = (text) => `<bdi lang="en" dir="ltr">${escape(text)}</bdi>`;
 const prose = (text, copy) => copy.language === 'ar'
   ? escape(text).replace(/Microsoft 365|Skunkworks|Office|Windows/g, (name) => latin(name))
   : escape(text);
-
-function price(value, copy) {
-  const number = new Intl.NumberFormat(copy.locale, { maximumFractionDigits: 0 }).format(value);
-  return copy.language === 'ar' ? `${number} ر.ق.` : `QAR ${number}`;
-}
-
-function productCount(count, copy) {
-  const plural = new Intl.PluralRules(copy.locale).select(count);
-  return copy.runtime.productCount[plural].replace('{count}', new Intl.NumberFormat(copy.locale).format(count));
-}
+const enquiry = (text) => `${destinations.whatsapp}?text=${encodeURIComponent(text)}`;
 
 function brand(copy, prefix) {
   return `<a class="brand" href="#home" aria-label="${escape(copy.homeLabel)}">
@@ -27,45 +26,24 @@ function brand(copy, prefix) {
         <span>${latin('Skunkworks')} <strong>${escape(copy.country)}</strong></span>
       </a>`;
 }
-
-function navigation(copy) {
-  return `<a href="#products">${escape(copy.products)}</a>
-        <a href="#services">${escape(copy.services)}</a>
-        <a href="#contact">${escape(copy.contact)}</a>
-        <a href="${destinations.store}" ${external}>${escape(copy.store)} ${arrow}</a>`;
+function navigation(copy, storeReady) {
+  return ['about', 'solutions', 'services', 'contact'].map((key) =>
+    `<a href="#${key}">${escape(copy[key])}</a>`).join('\n        ') +
+    `\n        <a class="nav-store" href="${storeReady ? destinations.store : '#store'}"${storeReady ? ' ' + external : ''}>${escape(copy.store)}${storeReady ? ' ' + arrow : ''}</a>`;
 }
-
 function contactLinks(copy, button = false) {
   return `<a href="${destinations.telephone}" dir="ltr">${destinations.phone}</a>
           <a href="mailto:${destinations.email}" dir="ltr">${destinations.email}</a>
           <a${button ? ' class="sk-button light-action"' : ''} href="${destinations.whatsapp}" ${external}>${escape(copy.chat)} ${arrow}</a>`;
 }
-
-function productCard(product, copy, prefix) {
-  const { id, name, category, image, height } = product;
-  const formattedPrice = price(product.price, copy);
-  const suffix = `<span class="sr-only">${escape(copy.productSuffix)}${latin(name)}</span>`;
-  return `          <article class="sk-card sk-card--offer product" data-category="${escape(category)}" aria-labelledby="title-${id}">
-            <div class="product-art"><img src="${prefix}images/${escape(image)}" alt="" width="396" height="${height}" loading="lazy"></div>
-            <div class="sk-card-body">
-              <h3 class="sk-card-title" id="title-${id}" lang="en" dir="ltr">${escape(name)}</h3>
-              <p class="sk-card-copy">${prose(copy.productDescriptions[id], copy)}</p>
-            </div>
-            <p class="unit-price"><data value="${product.price}" dir="auto">${escape(formattedPrice)}</data> <span>${escape(copy.perLicence)}</span></p>
-            <form class="order" action="${destinations.whatsapp}" method="get" target="_blank" rel="noopener noreferrer">
-              <input type="hidden" name="text" value="${escape(copy.noScriptDraft.replace('{product}', name))}">
-              <div class="order-fields" hidden>
-                <label for="qty-${id}">${escape(copy.quantity)}${suffix}</label>
-                <input class="sk-input" type="text" id="qty-${id}" inputmode="numeric" pattern="[0-9٠-٩۰-۹]+" required value="1" aria-describedby="error-${id}" dir="ltr">
-                <span class="line-total">${escape(copy.total)} <output for="qty-${id}" dir="auto">${escape(formattedPrice)}</output></span>
-                <span class="sk-error" role="alert" id="error-${id}"></span>
-              </div>
-              <button class="sk-button primary" type="submit">${escape(copy.order)}${suffix} ${arrow}</button>
-            </form>
-          </article>`;
+function sectionHeading(copy, key) {
+  return `<div class="section-heading">
+          <p class="eyebrow">${prose(copy[key + 'Eyebrow'], copy)}</p>
+          <h2 id="${key}-title">${escape(copy[key + 'Title'])}</h2>${copy[key + 'Summary'] ? `\n          <p>${prose(copy[key + 'Summary'], copy)}</p>` : ''}
+        </div>`;
 }
 
-export function renderPage(copy) {
+export function renderPage(copy, { storeReady = commerce.ready } = {}) {
   const english = copy.language === 'en';
   const prefix = english ? '../' : '';
   const canonical = destinations.site + (english ? 'en/' : '');
@@ -74,6 +52,7 @@ export function renderPage(copy) {
     : '<a class="language-switch" href="en/" data-language="en" lang="en" dir="ltr">English</a>';
   const runtime = JSON.stringify(copy.runtime).replace(/[<>&\u2028\u2029]/g, (character) =>
     '\\u' + character.charCodeAt(0).toString(16).padStart(4, '0'));
+  const storeUrl = storeReady ? destinations.store : '#store';
   return `<!doctype html>
 <!-- Generated by npm run build. Edit src/content.mjs or src/render.mjs. -->
 <html lang="${copy.locale}" dir="${copy.direction}">
@@ -87,6 +66,12 @@ export function renderPage(copy) {
   <link rel="alternate" hreflang="ar-QA" href="${destinations.site}">
   <link rel="alternate" hreflang="en-QA" href="${destinations.site}en/">
   <link rel="alternate" hreflang="x-default" href="${destinations.site}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${escape(copy.title)}">
+  <meta property="og:description" content="${escape(copy.description)}">
+  <meta property="og:url" content="${canonical}">
+  <meta property="og:locale" content="${english ? 'en_QA' : 'ar_QA'}">
+  <meta property="og:image" content="${destinations.site}assets/cloud-readiness.webp">
   <script src="${prefix}assets/preferences.js"></script>
   <link rel="stylesheet" href="${prefix}vendor/skunkworks/tokens.css">
   <link rel="stylesheet" href="${prefix}vendor/skunkworks/components.css">
@@ -101,12 +86,12 @@ export function renderPage(copy) {
     <div class="shell header-inner">
       ${brand(copy, prefix)}
       <nav id="site-nav" aria-label="${escape(copy.mainNavigation)}">
-        ${navigation(copy)}
+        ${navigation(copy, storeReady)}
       </nav>
       <div class="header-actions">
         ${languageLink}
         <button class="theme-toggle" type="button" hidden aria-label="${escape(copy.runtime.darkThemeLabel)}">
-          <span class="theme-icon" aria-hidden="true">◐</span>
+          <span class="theme-icon" aria-hidden="true">${themeIcon}</span>
           <span class="sr-only theme-label">${escape(copy.runtime.darkThemeLabel)}</span>
         </button>
         <button class="menu-toggle" type="button" hidden aria-controls="mobile-menu" aria-expanded="false">
@@ -120,7 +105,7 @@ export function renderPage(copy) {
         <button class="menu-close" type="button">${escape(copy.closeMenu)}</button>
       </div>
       <nav class="drawer-nav" aria-label="${escape(copy.mobileNavigation)}">
-        ${navigation(copy)}
+        ${navigation(copy, storeReady)}
       </nav>
       <address class="drawer-contact">
         <p>${escape(copy.location)}</p>
@@ -136,56 +121,85 @@ export function renderPage(copy) {
           <h1 id="hero-title">${copy.heroTitle.map(escape).join('<br>')}</h1>
           <p class="hero-summary">${prose(copy.heroSummary, copy)}</p>
           <div class="hero-actions">
-            <a class="sk-button primary" href="#products">${escape(copy.browse)} <span aria-hidden="true">↓</span></a>
-            <a class="hero-quote" href="${destinations.whatsapp}?text=${encodeURIComponent(copy.quoteDraft)}" ${external}>${escape(copy.quote)} ${arrow}</a>
+            <a class="sk-button primary" href="#solutions">${escape(copy.explore)} ${down}</a>
+            <a class="hero-quote" href="${enquiry(copy.enquiryDraft)}" ${external}>${escape(copy.talk)} ${arrow}</a>
           </div>
         </div>
         <div class="hero-media">
           <img src="${prefix}assets/cloud-readiness.webp" alt="" width="960" height="640" fetchpriority="high">
         </div>
       </div>
+      <div class="shell"><ul class="hero-topics">${copy.heroTopics.map((text) => `<li>${escape(text)}</li>`).join('')}</ul></div>
     </section>
-    <section id="products" class="catalogue section" aria-labelledby="products-title" tabindex="-1">
+    <section id="about" class="about section" tabindex="-1" aria-labelledby="about-title">
+      <div class="shell about-layout">
+        ${sectionHeading(copy, 'about')}
+        <div class="about-copy">
+          <p>${prose(copy.aboutText, copy)}</p>
+          <p class="about-note">${escape(copy.aboutNote)}</p>
+          <a class="text-link" href="#approach">${escape(copy.approach)} ${down}</a>
+        </div>
+      </div>
+    </section>
+    <section id="solutions" class="solutions section" tabindex="-1" aria-labelledby="solutions-title">
       <div class="shell">
-        <div class="section-heading">
-          <h2 id="products-title">${escape(copy.catalogue)}</h2>
-          <p id="order-guidance">${escape(copy.noScriptGuidance)}</p>
-        </div>
-        <div class="catalogue-tools" hidden>
-          <div class="filter-group" role="group" aria-label="${escape(copy.filterLabel)}">
-            <button type="button" data-filter="all" aria-pressed="true">${escape(copy.allProducts)}</button>
-            <button type="button" data-filter="Microsoft 365" aria-pressed="false" lang="en" dir="ltr">Microsoft 365</button>
-            <button type="button" data-filter="Office" aria-pressed="false" lang="en" dir="ltr">Office</button>
-            <button type="button" data-filter="Windows" aria-pressed="false" lang="en" dir="ltr">Windows</button>
-          </div>
-          <span id="product-count" role="status">${escape(productCount(products.length, copy))}</span>
-        </div>
-        <div class="sk-card-grid catalogue-grid">
-${products.map((product) => productCard(product, copy, prefix)).join('\n')}
+        ${sectionHeading(copy, 'solutions')}
+        <div class="solutions-grid">
+          ${copy.solutionsItems.map((item, index) => `<article class="sk-card solution-card" aria-labelledby="solution-${index}">
+            <div class="solution-icon">${svg(icons[item.icon])}</div>
+            <h3 id="solution-${index}">${escape(item.title)}</h3>
+            <p>${prose(item.text, copy)}</p>
+            <a class="text-link" href="#contact">${escape(item.link)} ${down}</a>
+          </article>`).join('\n          ')}
         </div>
       </div>
     </section>
     <section id="services" class="services section" tabindex="-1" aria-labelledby="services-title">
       <div class="shell">
-        <h2 id="services-title">${escape(copy.servicesTitle)}</h2>
+        ${sectionHeading(copy, 'services')}
         <div class="services-grid">
-${copy.servicesItems.map((service, index) => `          <div>
-            <h3>${escape(service.title)}</h3>
-            <p>${prose(service.text, copy)}</p>${index === 2 ? `
-            <a class="text-link" href="#contact">${escape(copy.contactTeam)} <span aria-hidden="true">↓</span></a>` : ''}
-          </div>`).join('\n')}
+          ${copy.servicesItems.map((item, index) => `<article class="service-item" aria-labelledby="service-${index}">
+            <h3 id="service-${index}">${escape(item.title)}</h3>
+            <p>${prose(item.text, copy)}</p>
+            <ul>${item.details.map((detail) => `<li>${escape(detail)}</li>`).join('')}</ul>
+          </article>`).join('\n          ')}
+        </div>
+      </div>
+    </section>
+    <section id="approach" class="approach section" tabindex="-1" aria-labelledby="approach-title">
+      <div class="shell">
+        ${sectionHeading(copy, 'approach')}
+        <ol class="approach-grid">
+          ${copy.approachItems.map((item, index) => `<li>
+            <span class="step-number" aria-hidden="true">${new Intl.NumberFormat(copy.locale, { minimumIntegerDigits: 2 }).format(index + 1)}</span>
+            <h3>${escape(item.title)}</h3>
+            <p>${escape(item.text)}</p>
+          </li>`).join('\n          ')}
+        </ol>
+      </div>
+    </section>
+    <section id="store" class="store-section section" tabindex="-1" aria-labelledby="store-title">
+      <span id="products" class="anchor-target" aria-hidden="true"></span>
+      <div class="shell">
+        <div class="store-panel">
+          <div>
+            <p class="eyebrow">${prose(copy.storeEyebrow, copy)}</p>
+            <h2 id="store-title">${escape(copy.storeTitle)}</h2>
+            <p>${escape(storeReady ? copy.storeSummary : copy.storePending)}</p>
+            ${!storeReady ? `<p class="store-status"><span class="store-domain" dir="ltr">store.skunkworksqatar.com</span></p>` : ''}
+          </div>
+          <a class="sk-button primary store-action" href="${storeReady ? destinations.store : enquiry(copy.storeDraft)}" ${external}>${escape(storeReady ? copy.storeVisit : copy.storeEnquiry)} ${arrow}</a>
         </div>
       </div>
     </section>
     <section id="contact" class="contact section" tabindex="-1" aria-labelledby="contact-title">
       <div class="shell contact-layout">
         <div>
+          <p class="location">${escape(copy.location)}</p>
           <h2 id="contact-title">${prose(copy.contactTitle, copy)}</h2>
-          <p>${escape(copy.contactSummary)}</p>
+          <p>${prose(copy.contactSummary, copy)}</p>
         </div>
-        <address>
-          ${contactLinks(copy, true)}
-        </address>
+        <address>${contactLinks(copy, true)}</address>
       </div>
     </section>
   </main>
@@ -198,10 +212,8 @@ ${copy.servicesItems.map((service, index) => `          <div>
       </div>
       <nav class="footer-nav" aria-label="${escape(copy.footerNavigation)}">
         <div class="footer-column">
-          <h3>${escape(copy.exploreQatar)}</h3>
-          <a href="#products">${escape(copy.products)}</a>
-          <a href="#services">${escape(copy.services)}</a>
-          <a href="#contact">${escape(copy.contact)}</a>
+          <h3>${prose(copy.exploreQatar, copy)}</h3>
+          ${['about', 'solutions', 'services', 'approach', 'contact'].map((key) => `<a href="#${key}">${escape(copy[key])}</a>`).join('\n          ')}
         </div>
         <div class="footer-column">
           <h3>${escape(copy.dohaContact)}</h3>
@@ -209,15 +221,16 @@ ${copy.servicesItems.map((service, index) => `          <div>
         </div>
         <div class="footer-column">
           <h3>${escape(copy.store)}</h3>
-          <a href="${destinations.store}" ${external}>${escape(copy.store)} ${arrow}</a>
-          <a href="${destinations.storeProducts}" ${external}>${escape(copy.storeProducts)} ${arrow}</a>
-          <a href="${destinations.storePrivacy}" ${external}>${escape(copy.storePrivacy)} ${arrow}</a>
+          <a href="${storeUrl}"${storeReady ? ' ' + external : ''}>${escape(copy.store)}${storeReady ? ' ' + arrow : ''}</a>
+          ${storeReady ? `<a href="${destinations.storeProducts}" ${external}>${escape(copy.storeProducts)} ${arrow}</a>
+          <a href="${destinations.storePrivacy}" ${external}>${escape(copy.storePrivacy)} ${arrow}</a>` : `<p class="footer-store-note">${escape(copy.storeFooterPending)}</p>
+          <a href="${enquiry(copy.storeDraft)}" ${external}>${escape(copy.storeEnquiry)} ${arrow}</a>`}
         </div>
       </nav>
     </div>
     <div class="shell footer-bottom">
       <small>© 2026 ${latin('Skunkworks')} ${escape(copy.country)}</small>
-      <a href="#home">${escape(copy.backToTop)} <span aria-hidden="true">↑</span></a>
+      <a href="#home">${escape(copy.backToTop)} ${up}</a>
     </div>
   </footer>
 </body>
