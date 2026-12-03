@@ -5,7 +5,7 @@ const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ({
 })[character]);
 
 const external = 'target="_blank" rel="noopener noreferrer"';
-const arrow = '<span class="out-arrow" aria-hidden="true">↗︎</span>';
+const arrow = '<svg class="out-arrow" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>';
 const latin = (text) => `<bdi lang="en" dir="ltr">${escape(text)}</bdi>`;
 const prose = (text, copy) => copy.language === 'ar'
   ? escape(text).replace(/Microsoft 365|Skunkworks|Office|Windows/g, (name) => latin(name))
